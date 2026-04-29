@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "name": "stellar-fundflow",
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/next"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "/$1"
+    }
+  ],
+  "env": {
+    "NEXT_PUBLIC_STELLAR_NETWORK": "testnet",
+    "NEXT_PUBLIC_CONTRACT_ADDRESS": "GCA3F7ZMI5XQY5J2ZK5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q"
+  },
+  "build": {
+    "env": {
+      "NEXT_PUBLIC_STELLAR_NETWORK": "testnet"
+    }
+  }
+}

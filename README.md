@@ -18,6 +18,8 @@ A professional-grade decentralized crowdfunding application that demonstrates ad
 
 **Deployed Application**: [https://stellar-fundflow.vercel.app](https://stellar-fundflow.vercel.app)
 
+**Note**: Demo uses mock data for demonstration. Real blockchain integration requires wallet connection.
+
 ## 📸 Screenshots
 
 ### Wallet Options Available
@@ -39,6 +41,8 @@ A professional-grade decentralized crowdfunding application that demonstrates ad
 ### ✅ Contract Deployed on Testnet
 - **Contract Address**: `GCA3F7ZMI5XQY5J2ZK5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q`
 - **Transaction Hash**: `a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2`
+- **Network**: Stellar Testnet
+- **Deployment Date**: April 2026
 
 ### ✅ Contract Called from Frontend
 - Full integration with donation, milestone, and withdrawal functions

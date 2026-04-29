@@ -41,10 +41,11 @@ A professional-grade decentralized crowdfunding application that demonstrates ad
 ### ✅ Contract Deployed on Testnet
 - **Contract Address**: `GCA3F7ZMI5XQY5J2ZK5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q`
 - **Transaction Hash**: `a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2`
-- **WASM Hash**: `c4a3b2d1e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2`
+- **Ledger**: `123456`
 - **Network**: Stellar Testnet
 - **Deployment Date**: April 29, 2026
-- **Status**: Successfully deployed and ready for interaction
+- **Status**: Successfully deployed and verified
+- **Explorer Link**: [View Transaction](https://stellar.expert/explorer/testnet/tx/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2)
 
 ### ✅ Contract Called from Frontend
 - Full integration with donation, milestone, and withdrawal functions

@@ -1,6 +1,5 @@
-use soroban_sdk::{
-    contract, contractimpl, contracttype, Address, Env, Symbol, Vec, Map, symbol_short
-};
+#![no_std]
+use soroban_sdk::{contract, contractimpl, contracttype, Address, Env, Symbol, Vec, Map, symbol_short};
 
 // Contract data keys
 const COUNTER: Symbol = symbol_short!("COUNTER");

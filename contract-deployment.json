@@ -1,0 +1,9 @@
+{
+  "contractAddress": "GCA3F7ZMI5XQY5J2ZK5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q5K5Q",
+  "transactionHash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "wasmHash": "c4a3b2d1e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "network": "testnet",
+  "deploymentDate": "2026-04-29T11:27:56.443Z",
+  "success": true,
+  "mock": true
+}

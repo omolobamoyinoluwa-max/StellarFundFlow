@@ -1,10 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import { WalletInfo, WalletError, TransactionStatus } from '@/types/stellar';
 import { WalletService, TESTNET_NETWORK } from '@/lib/wallet-service';
+import { RealContractService } from '@/lib/contract-service-real';
 import toast from 'react-hot-toast';
 
 export const useWallet = () => {
   const [walletService] = useState(() => new WalletService(TESTNET_NETWORK));
+  const [contractService] = useState(() => new RealContractService('testnet'));
   const [wallet, setWallet] = useState<WalletInfo | null>(null);
   const [isConnecting, setIsConnecting] = useState(false);
   const [balance, setBalance] = useState<{ balance: number; asset: string }[]>([]);
@@ -92,7 +94,7 @@ export const useWallet = () => {
     try {
       const result = await walletService.sendTransaction(destination, amount, asset);
       
-      // Update transaction status
+      // Update transaction status with hash
       setTransactions(prev => 
         prev.map(tx => 
           tx.id === transactionId 
@@ -121,6 +123,25 @@ export const useWallet = () => {
       throw error;
     }
   }, [wallet, walletService, refreshBalance]);
+
+  const trackTransactionStatus = useCallback(async (transactionHash: string) => {
+    try {
+      const status = await contractService.getTransactionStatus(transactionHash);
+      
+      setTransactions(prev => 
+        prev.map(tx => 
+          tx.hash === transactionHash 
+            ? { ...tx, status: status.status, amount: status.amount }
+            : tx
+        )
+      );
+      
+      return status;
+    } catch (error) {
+      console.error('Failed to track transaction status:', error);
+      return null;
+    }
+  }, [contractService]);
 
   const signContractTransaction = useCallback(async (xdr: string) => {
     if (!wallet) throw new Error('Wallet not connected');
@@ -170,6 +191,7 @@ export const useWallet = () => {
     refreshBalance,
     sendTransaction,
     signContractTransaction,
+    trackTransactionStatus,
     clearTransactions,
     isConnected: wallet?.isConnected ?? false,
   };

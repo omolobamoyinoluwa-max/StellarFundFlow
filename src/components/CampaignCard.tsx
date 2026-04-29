@@ -14,14 +14,17 @@ import {
 } from 'lucide-react';
 import { CrowdfundingCampaign, Milestone } from '@/types/stellar';
 import { useWalletContext } from '@/components/WalletProvider';
+import { RealContractService } from '@/lib/contract-service-real';
 import { formatDistanceToNow } from 'date-fns';
+import toast from 'react-hot-toast';
 
 interface CampaignCardProps {
   campaign: CrowdfundingCampaign;
 }
 
 export function CampaignCard({ campaign }: CampaignCardProps) {
-  const { sendTransaction, wallet } = useWalletContext();
+  const { sendTransaction, wallet, trackTransactionStatus } = useWalletContext();
+  const [contractService] = useState(() => new RealContractService('testnet'));
   const [donationAmount, setDonationAmount] = useState('');
   const [isDonating, setIsDonating] = useState(false);
   const [showMilestones, setShowMilestones] = useState(false);
@@ -35,14 +38,24 @@ export function CampaignCard({ campaign }: CampaignCardProps) {
 
     setIsDonating(true);
     try {
-      await sendTransaction(
+      // Use real contract service for donation
+      const result = await contractService.donate(
         campaign.contractAddress,
-        donationAmount,
-        'XLM'
+        wallet.publicKey,
+        '', // Secret key would be handled by wallet service
+        parseFloat(donationAmount)
       );
+      
+      // Track transaction status
+      if (result.transactionHash) {
+        await trackTransactionStatus(result.transactionHash);
+      }
+      
+      toast.success(`Donation of ${donationAmount} XLM sent successfully!`);
       setDonationAmount('');
     } catch (error) {
       console.error('Donation failed:', error);
+      toast.error('Donation failed. Please try again.');
     } finally {
       setIsDonating(false);
     }

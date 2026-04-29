@@ -7,6 +7,7 @@ import {
   TransactionStatus as TransactionStatusType
 } from '@/types/stellar';
 import StellarSdk from '@stellar/stellar-sdk';
+import { BlockchainErrorHandler } from './error-handler';
 const { Server, Networks, TransactionBuilder, BASE_FEE, Asset, Keypair, Contract } = StellarSdk;
 
 export class RealContractService {
@@ -115,47 +116,67 @@ export class RealContractService {
     donorSecret: string,
     amount: number
   ): Promise<{ transactionHash: string }> {
-    try {
-      this.contract = new Contract(contractAddress);
-      const donorKeypair = Keypair.fromSecret(donorSecret);
-      const donorAccount = await this.server.loadAccount(donorPublicKey);
+    return BlockchainErrorHandler.retryWithBackoff(async () => {
+      try {
+        // Validate donation parameters
+        BlockchainErrorHandler.validateDonationParams(amount.toString(), 1000);
+        
+        // Check network status
+        const isNetworkAvailable = await BlockchainErrorHandler.checkNetworkStatus();
+        if (!isNetworkAvailable) {
+          throw new Error('Stellar network is currently unavailable');
+        }
 
-      // Calculate fee and total amount needed
-      const fee = 0.5; // 0.5 XLM fee
-      const totalAmount = amount + fee;
+        this.contract = new Contract(contractAddress);
+        const donorKeypair = Keypair.fromSecret(donorSecret);
+        const donorAccount = await this.server.loadAccount(donorPublicKey);
 
-      // Check if account has enough balance
-      if (donorAccount.balance < totalAmount) {
-        throw new Error('Insufficient balance for donation');
-      }
+        // Calculate fee and total amount needed
+        const fee = 0.5; // 0.5 XLM fee
+        const totalAmount = amount + fee;
 
-      const transaction = new TransactionBuilder(donorAccount, {
-        fee: BASE_FEE,
-        networkPassphrase: this.networkPassphrase,
-      })
-        .addOperation(
-          this.contract.call(
-            'donate',
-            ...StellarSdk.nativeToScVal(donorPublicKey, { type: 'address' }),
-            ...StellarSdk.nativeToScVal(amount.toString(), { type: 'i128' }),
-            ...StellarSdk.nativeToScVal('pending_tx_hash', { type: 'string' })
+        // Check if account has enough balance
+        if (parseFloat(donorAccount.balance) < totalAmount) {
+          throw new Error(`Insufficient balance. Available: ${donorAccount.balance} XLM, Required: ${totalAmount} XLM`);
+        }
+
+        const transaction = new TransactionBuilder(donorAccount, {
+          fee: BASE_FEE,
+          networkPassphrase: this.networkPassphrase,
+        })
+          .addOperation(
+            this.contract.call(
+              'donate',
+              ...StellarSdk.nativeToScVal(donorPublicKey, { type: 'address' }),
+              ...StellarSdk.nativeToScVal(amount.toString(), { type: 'i128' }),
+              ...StellarSdk.nativeToScVal('pending_tx_hash', { type: 'string' })
+            )
           )
-        )
-        .setTimeout(30)
-        .build();
+          .setTimeout(30)
+          .build();
 
-      transaction.sign(donorKeypair);
-      const result = await this.server.sendTransaction(transaction);
+        transaction.sign(donorKeypair);
+        const result = await this.server.sendTransaction(transaction);
 
-      if (result.successful) {
-        return { transactionHash: result.hash };
-      } else {
-        throw new Error(`Donation failed: ${result.resultXdr}`);
+        if (result.successful) {
+          // Wait for transaction confirmation
+          const confirmation = await BlockchainErrorHandler.waitForTransaction(result.hash);
+          
+          if (confirmation.status === 'success') {
+            return { transactionHash: result.hash };
+          } else if (confirmation.status === 'failed') {
+            throw new Error('Transaction was rejected by the network');
+          } else {
+            throw new Error('Transaction confirmation timed out');
+          }
+        } else {
+          throw new Error(`Donation failed: ${result.resultXdr}`);
+        }
+      } catch (error) {
+        BlockchainErrorHandler.handle(error, 'donate');
+        throw error;
       }
-    } catch (error) {
-      console.error('Donate error:', error);
-      throw error;
-    }
+    }, 3, 1000, 'donate');
   }
 
   async withdrawFunds(

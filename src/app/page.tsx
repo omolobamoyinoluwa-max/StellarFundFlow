@@ -8,17 +8,17 @@ import { DonationFeed } from '@/components/DonationFeed';
 import { TransactionStatus } from '@/components/TransactionStatus';
 import { useWalletContext } from '@/components/WalletProvider';
 import { CrowdfundingCampaign, EventData } from '@/types/stellar';
-import { ContractService } from '@/lib/contract-service-fixed';
+import { RealContractService } from '@/lib/contract-service-real';
 import { formatDistanceToNow } from 'date-fns';
 
 export default function Home() {
   const { isConnected, wallet, transactions } = useWalletContext();
   const [campaign, setCampaign] = useState<CrowdfundingCampaign | null>(null);
   const [events, setEvents] = useState<EventData[]>([]);
-  const [contractService] = useState(() => new ContractService('testnet'));
+  const [contractService] = useState(() => new RealContractService('testnet'));
 
   useEffect(() => {
-    // Load demo campaign data
+    // Load campaign data
     const loadCampaign = async () => {
       try {
         const campaignData = await contractService.getCampaignInfo('demo-contract');
@@ -28,25 +28,33 @@ export default function Home() {
       }
     };
 
+    // Load events
     const loadEvents = async () => {
       try {
-        const eventsData = await contractService.getEvents('demo-contract');
-        setEvents(eventsData);
+        const eventData = await contractService.getEvents('demo-contract');
+        setEvents(eventData);
       } catch (error) {
         console.error('Failed to load events:', error);
       }
     };
 
-    loadCampaign();
-    loadEvents();
+    // Set up real-time event listening
+    const setupEventListening = async () => {
+      try {
+        await contractService.listenForEvents('demo-contract', (newEvent: EventData) => {
+          setEvents(prev => [newEvent, ...prev].slice(0, 10)); // Keep only latest 10 events
+        });
+      } catch (error) {
+        console.error('Failed to set up event listening:', error);
+      }
+    };
 
-    // Start real-time event listening
-    const cleanup = contractService.startEventListening('demo-contract', (newEvent) => {
-      setEvents(prev => [newEvent, ...prev.slice(0, 9)]); // Keep last 10 events
-    });
-
-    return cleanup;
-  }, [contractService]);
+    if (isConnected) {
+      loadCampaign();
+      loadEvents();
+      setupEventListening();
+    }
+  }, [isConnected, contractService]);
 
   return (
     <div className="container mx-auto px-4 py-8">

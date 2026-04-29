@@ -1,33 +1,38 @@
-import { WalletInfo, WalletError, StellarNetwork } from '@/types/stellar';
-import { StellarWalletsKit } from '@stellar/wallets-kit';
-import { Server, Networks, TransactionBuilder, BASE_FEE } from '@stellar/stellar-sdk';
+import { WalletInfo, StellarNetwork } from '@/types/stellar';
+import Server, { Networks, TransactionBuilder, BASE_FEE, Operation, Asset, Memo } from '@stellar/stellar-sdk';
+import * as freighter from '@stellar/freighter-api';
+
+export class WalletError extends Error {
+  public type: string;
+  public code?: string;
+
+  constructor({ type, message, code }: { type: string; message: string; code?: string }) {
+    super(message);
+    this.type = type;
+    this.code = code;
+    this.name = 'WalletError';
+  }
+}
 
 export class WalletService {
-  private kit: StellarWalletsKit;
-  private server: Server;
+  private server: any;
   private network: StellarNetwork;
 
   constructor(network: StellarNetwork) {
     this.network = network;
     this.server = new Server(network.rpcUrl);
-    this.kit = new StellarWalletsKit({
-      network: {
-        networkType: network.network,
-        networkPassphrase: network.passphrase,
-      },
-      selectedWalletId: 'freighter',
-    });
   }
 
   async getAvailableWallets(): Promise<WalletInfo[]> {
     try {
-      const wallets = await this.kit.getSupportedWallets();
-      return wallets.map(wallet => ({
-        publicKey: '',
-        name: wallet.name,
-        icon: wallet.icon,
-        isConnected: false,
-      }));
+      return [
+        {
+          publicKey: '',
+          name: 'Freighter',
+          icon: 'https://freighter.app/favicon.ico',
+          isConnected: false,
+        }
+      ];
     } catch (error) {
       throw new WalletError({
         type: 'NETWORK_ERROR',
@@ -39,9 +44,16 @@ export class WalletService {
 
   async connectWallet(walletId: string): Promise<WalletInfo> {
     try {
-      await this.kit.setWallet(walletId);
-      const { address } = await this.kit.getAddress();
-      
+      const isConnected = await freighter.isConnected();
+      if (!isConnected) {
+        throw new WalletError({
+          type: 'WALLET_NOT_FOUND',
+          message: 'Freighter wallet is not connected',
+          code: 'WALLET_NOT_CONNECTED',
+        });
+      }
+
+      const address = await freighter.getPublicKey();
       if (!address) {
         throw new WalletError({
           type: 'WALLET_NOT_FOUND',
@@ -51,12 +63,11 @@ export class WalletService {
       }
 
       const account = await this.server.loadAccount(address);
-      const walletInfo = await this.kit.getWalletInfo();
 
       return {
         publicKey: address,
-        name: walletInfo.name,
-        icon: walletInfo.icon,
+        name: 'Freighter',
+        icon: 'https://freighter.app/favicon.ico',
         isConnected: true,
       };
     } catch (error) {
@@ -72,15 +83,8 @@ export class WalletService {
   }
 
   async disconnectWallet(): Promise<void> {
-    try {
-      await this.kit.disconnect();
-    } catch (error) {
-      throw new WalletError({
-        type: 'NETWORK_ERROR',
-        message: 'Failed to disconnect wallet',
-        code: 'DISCONNECT_FAILED',
-      });
-    }
+    // Freighter doesn't have a disconnect method
+    return Promise.resolve();
   }
 
   async getBalance(publicKey: string): Promise<{ balance: number; asset: string }[]> {
@@ -105,14 +109,22 @@ export class WalletService {
     asset: string = 'XLM'
   ): Promise<{ transactionHash: string; status: string }> {
     try {
-      const sourcePublicKey = await this.kit.getAddress();
-      const sourceAccount = await this.server.loadAccount(sourcePublicKey.address);
+      const sourcePublicKey = await freighter.getPublicKey();
+      if (!sourcePublicKey) {
+        throw new WalletError({
+          type: 'WALLET_NOT_FOUND',
+          message: 'Wallet not connected',
+          code: 'WALLET_NOT_CONNECTED',
+        });
+      }
+      
+      const sourceAccount = await this.server.loadAccount(sourcePublicKey);
 
       // Check balance
-      const balance = await this.getBalance(sourcePublicKey.address);
+      const balance = await this.getBalance(sourcePublicKey);
       const xlmBalance = balance.find(b => b.asset === 'XLM')?.balance || 0;
       
-      if (xlmBalance < parseFloat(amount) + BASE_FEE) {
+      if (xlmBalance < parseFloat(amount) + parseFloat(BASE_FEE)) {
         throw new WalletError({
           type: 'INSUFFICIENT_BALANCE',
           message: 'Insufficient XLM balance for transaction',
@@ -120,33 +132,22 @@ export class WalletService {
         });
       }
 
+      const assetObj = asset === 'XLM' ? Asset.native() : new Asset(asset, destination);
+
       const transaction = new TransactionBuilder(sourceAccount, {
         fee: BASE_FEE,
         networkPassphrase: this.network.passphrase,
       })
-        .addOperation(
-          asset === 'XLM'
-            ? {
-                type: 'payment',
-                destination,
-                amount,
-                asset: 'native',
-              }
-            : {
-                type: 'payment',
-                destination,
-                amount,
-                asset: {
-                  code: asset,
-                  issuer: destination, // Simplified for demo
-                },
-              }
-        )
-        .addMemo({ memo: 'StellarFundFlow Donation' })
+        .addOperation(Operation.payment({
+          destination,
+          asset: assetObj,
+          amount,
+        }))
+        .addMemo(Memo.text('StellarFundFlow Donation'))
         .setTimeout(30)
         .build();
 
-      const signedTransaction = await this.kit.signTransaction(transaction);
+      const signedTransaction = await freighter.signTransaction(transaction.toXDR());
       const result = await this.server.sendTransaction(signedTransaction);
 
       if (result.successful) {
@@ -175,7 +176,7 @@ export class WalletService {
 
   async signAndSubmitTransaction(xdr: string): Promise<{ hash: string; status: string }> {
     try {
-      const signedTx = await this.kit.signTransaction(xdr);
+      const signedTx = await freighter.signTransaction(xdr);
       const result = await this.server.sendTransaction(signedTx);
 
       if (result.successful) {
@@ -207,18 +208,6 @@ export class WalletService {
   }
 }
 
-// Wallet error class
-class WalletError extends Error {
-  public type: WalletError['type'];
-  public code?: string;
-
-  constructor({ type, message, code }: { type: WalletError['type']; message: string; code?: string }) {
-    super(message);
-    this.type = type;
-    this.code = code;
-    this.name = 'WalletError';
-  }
-}
 
 export const TESTNET_NETWORK: StellarNetwork = {
   network: 'testnet',

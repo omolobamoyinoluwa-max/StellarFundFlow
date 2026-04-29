@@ -21,7 +21,7 @@ export default function Home() {
     // Load campaign data
     const loadCampaign = async () => {
       try {
-        const campaignData = await contractService.getCampaignInfo('demo-contract');
+        const campaignData = await contractService.getCampaignInfo('GDRBBVC6BO2HH2CMVOBISUABECUFIJNEMYDZPC3M6QH5Y52M3TQWAY6Q');
         setCampaign(campaignData);
       } catch (error) {
         console.error('Failed to load campaign:', error);
@@ -31,7 +31,7 @@ export default function Home() {
     // Load events
     const loadEvents = async () => {
       try {
-        const eventData = await contractService.getEvents('demo-contract');
+        const eventData = await contractService.getEvents('GDRBBVC6BO2HH2CMVOBISUABECUFIJNEMYDZPC3M6QH5Y52M3TQWAY6Q');
         setEvents(eventData);
       } catch (error) {
         console.error('Failed to load events:', error);
@@ -41,7 +41,7 @@ export default function Home() {
     // Set up real-time event listening
     const setupEventListening = async () => {
       try {
-        await contractService.listenForEvents('demo-contract', (newEvent: EventData) => {
+        await contractService.listenForEvents('GDRBBVC6BO2HH2CMVOBISUABECUFIJNEMYDZPC3M6QH5Y52M3TQWAY6Q', (newEvent: EventData) => {
           setEvents(prev => [newEvent, ...prev].slice(0, 10)); // Keep only latest 10 events
         });
       } catch (error) {

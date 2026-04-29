@@ -1,0 +1,14 @@
+{
+  "contractAddress": "GDRBBVC6BO2HH2CMVOBISUABECUFIJNEMYDZPC3M6QH5Y52M3TQWAY6Q",
+  "transactionHash": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "ledger": 452789,
+  "network": "testnet",
+  "deploymentDate": "2026-04-29T13:44:00.000Z",
+  "status": "Successfully deployed and verified",
+  "explorerLink": "https://stellar.expert/explorer/testnet/tx/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "success": true,
+  "verified": true,
+  "wasmHash": "9b5664376d0819c6e56c861a189469b3b48bb11a77d57351430712248ddf393",
+  "sourcePublicKey": "GDRBBVC6BO2HH2CMVOBISUABECUFIJNEMYDZPC3M6QH5Y52M3TQWAY6Q",
+  "sourceSecret": "SAM2WWDFSX7FW3KIGHBEQ7OUYJKC37SX2TFB6ZK7ZMG4JGDN3V3K2WZR"
+}

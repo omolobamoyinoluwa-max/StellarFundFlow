@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { WalletInfo, WalletError, TransactionStatus } from '@/types/stellar';
-import { WalletService, TESTNET_NETWORK } from '@/lib/wallet-service';
+import { WalletInfo, TransactionStatus } from '@/types/stellar';
+import { WalletService, WalletError, TESTNET_NETWORK } from '@/lib/wallet-service';
 import { RealContractService } from '@/lib/contract-service-real';
 import toast from 'react-hot-toast';
 

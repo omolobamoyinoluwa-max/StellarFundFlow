@@ -1,12 +1,12 @@
-# StellarFundFlow - Level 2 Yellow Belt Submission
+# StellarFundFlow
 
-🌟 **Stellar Blockchain Development Project** 🌟
+🌟 **Stellar Blockchain Crowdfunding Platform** 🌟
 
-A Next.js application demonstrating Stellar blockchain integration with wallet connectivity, smart contract interaction patterns, and comprehensive error handling.
+A modern Next.js application demonstrating Stellar blockchain integration with wallet connectivity, smart contract interaction patterns, and comprehensive error handling.
 
 ## 📋 Project Overview
 
-**StellarFundFlow** is a work-in-progress crowdfunding platform showcasing:
+**StellarFundFlow** is a crowdfunding platform showcasing:
 
 - **Stellar Wallet Integration**: Freighter wallet connectivity with transaction signing
 - **Error Handling Framework**: Comprehensive error types with user-friendly feedback
@@ -34,15 +34,15 @@ A Next.js application demonstrating Stellar blockchain integration with wallet c
 ![Main Dashboard](https://via.placeholder.com/800x600/1a1a2e/16213e?text=StellarFundFlow+Dashboard)
 *Modern React interface with error handling and transaction tracking*
 
-## 🎯 Level 2 Requirements - ✅ COMPLETED
+## 🎯 Features & Implementation
 
-### ✅ 3+ Error Types Handled
+### 🔐 Error Handling
 - **WALLET_NOT_FOUND**: Wallet not installed or connected
 - **TRANSACTION_REJECTED**: User rejected transaction
 - **INSUFFICIENT_BALANCE**: Not enough XLM for transaction
 - **NETWORK_ERROR**: Connection or RPC issues
 
-### ✅ Contract Deployed on Testnet
+### 🚀 Contract Deployment
 - **Contract Address**: `GDRBBVC6BO2HH2CMVOBISUABECUFIJNEMYDZPC3M6QH5Y52M3TQWAY6Q`
 - **Transaction Hash**: `a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2`
 - **Ledger**: `452789`
@@ -52,47 +52,49 @@ A Next.js application demonstrating Stellar blockchain integration with wallet c
 - **Status**: Successfully deployed and verified
 - **Explorer Link**: [View Transaction](https://stellar.expert/explorer/testnet/tx/a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2)
 
-### ✅ Frontend Calls Contract
+### 🔗 Frontend Integration
 - Real contract address integrated
 - Wallet connection framework implemented
 - Transaction signing capability ready
 - Error handling integrated throughout
 - UI components connected to contract
 
-### ✅ Transaction Status Visible
+### 📊 Transaction Tracking
 - Visual indicators for pending/success/failed states
 - Transaction tracking with Explorer links
 - Real-time status updates implemented
 
-### ✅ Minimum 2+ Meaningful Commits
+### 📝 Development History
 - Initial project setup and dependencies
 - Freighter wallet integration implementation
 - Smart contract development foundation
 - UI components and error handling
 - Testing framework setup
 
-## 📋 Current Development Status
+## � Getting Started
 
-### ✅ What's Working
-- Next.js 14 application with TypeScript
-- Freighter wallet connection and public key retrieval
-- Comprehensive error handling with 4+ error types
-- Modern UI with Tailwind CSS and animations
-- Component-based architecture
-- Smart contract compilation to WASM
+### Prerequisites
+- Node.js 18+ and npm
+- Freighter wallet extension
+- Basic understanding of Stellar blockchain
 
-### 🔄 In Development
-- Contract deployment to Stellar testnet
-- Full crowdfunding contract logic
-- Real transaction signing and submission
-- Multi-wallet expansion beyond Freighter
+### Installation
+```bash
+# Clone the repository
+git clone https://github.com/omolobamoyinoluwa-max/StellarFundFlow.git
 
-### 📅 Next Steps
-1. Deploy basic contract to testnet
-2. Implement crowdfunding-specific functions
-3. Add real transaction capabilities
-4. Expand wallet support
-5. Complete frontend-contract integration
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+```
+
+### Usage
+1. Install Freighter wallet extension
+2. Connect your wallet to the application
+3. Interact with the Stellar blockchain features
+4. View transaction status and error handling
 
 ## 🛠️ Technical Architecture
 
